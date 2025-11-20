@@ -1,0 +1,64 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    container_name: laravel_inertia
+    ports:
+      - "8080:8080"   # Laravel
+      - "5173:5173"   # Vite
+    volumes:
+      - ./src:/var/www/html
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - APP_KEY=${APP_KEY}
+      - DB_CONNECTION=${DB_CONNECTION}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+    depends_on:
+      - ${DB_CONNECTION}
+    networks:
+      - laravel_net
+  
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: unless-stoped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD=${DB_PASSWORD}
+      MYSQL_DATABASE=${DB_DATABASE}
+      MYSQL_USER=${DB_USERNAME}
+      MYSQL_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - laravel_net
+  
+  postgres:
+    image: postgres:16
+    container_name: postgres_db
+    restart: unless-stoped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB=${DB_DATABASE}
+      POSTGRES_USER=${DB_USERNAME}
+      POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - db_data_pg:/var/lib/postgresql/data
+    networks:
+      - laravel_net
+  
+networks:
+  laravel_net:
+
+
+volumes:
+  db_data:
+  db_data_pg:
